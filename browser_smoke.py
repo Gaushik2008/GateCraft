@@ -19,6 +19,22 @@ with sync_playwright() as p:
    page.locator('#clear').click();assert page.locator('[data-node]').count()==0;page.locator('#undo').click();assert page.locator('[data-node]').count()==6
    page.locator('#import').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':b'{invalid'});page.wait_for_function("document.querySelector('#status').textContent.startsWith('Import rejected')");assert page.locator('[data-node]').count()==6
    page.locator('#clear').click();page.locator('#import').set_input_files({'name':'good.json','mimeType':'application/json','buffer':json.dumps(circuit).encode()});page.wait_for_function("document.querySelectorAll('[data-node]').length===6");assert page.locator('[data-wire]').count()==6
+   # Build, wire and simulate a new circuit as a judge would.
+   page.locator('#clear').click()
+   def board_click(x,y):
+    pt=page.locator('#board').evaluate("(e,p)=>{const q=e.createSVGPoint();q.x=p[0];q.y=p[1];const r=q.matrixTransform(e.getScreenCTM());return [r.x,r.y]}",[x,y])
+    page.mouse.click(*pt)
+   for t,x,y in [('INPUT',100,180),('NOT',380,180),('LED',700,180)]:
+    page.locator('[data-tool="'+t+'"]').click();board_click(x,y)
+   assert page.locator('[data-node]').count()==3
+   src=page.locator('[data-node]').nth(0).locator('[data-out]');dst=page.locator('[data-node]').nth(1).locator('[data-in="0"]')
+   src.click();assert page.locator('#wire-preview').count()==1;dst.click();assert page.locator('[data-wire]').count()==1
+   src=page.locator('[data-node]').nth(1).locator('[data-out]');dst=page.locator('[data-node]').nth(2).locator('[data-in="0"]')
+   a=src.bounding_box();b2=dst.bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(b2['x']+b2['width']/2,b2['y']+b2['height']/2,steps=12);page.mouse.up()
+   assert page.locator('[data-wire]').count()==2;assert page.locator('#wire-preview').count()==0
+   page.locator('#step').click();page.locator('#step').click();assert page.locator('[data-node]').nth(2).text_content().endswith('1')
+   page.locator('#undo').click();assert page.locator('[data-wire]').count()==1;page.locator('#redo').click();assert page.locator('[data-wire]').count()==2
+   page.locator('#half').click()
   assert not errors,errors
   page.wait_for_timeout(200);page.screenshot(path='screenshot.jpg',type='jpeg',quality=88,full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
