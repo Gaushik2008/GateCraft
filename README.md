@@ -4,7 +4,13 @@ Fixed-grid digital logic simulator.
 
 [Official challenge brief](https://geekhaven-scriptwars-2026.vercel.app/tasks/gatecraft)
 
-## Working application\n\n![GateCraft real Chromium screenshot](screenshot.jpg)\n\n[Passing browser and engine verification run](https://github.com/Gaushik2008/GateCraft/actions/runs/50609262931).\n\n## Run locally
+## Working application
+
+![GateCraft real Chromium screenshot](screenshot.jpg)
+
+[Passing browser and engine verification run](https://github.com/Gaushik2008/GateCraft/actions/runs/50609468362).
+
+## Run locally
 Open an HTTP server in the repository:
 ```sh
 python3 -m http.server 8000
@@ -25,6 +31,19 @@ Visit http://localhost:8000. All application code is vanilla HTML, CSS and JavaS
 
 ### Limitations
 This is a discrete synchronous teaching simulator, not analog electronics. Feedback can oscillate in invalid latch states (both inputs asserted). No recursive evaluation is used.
+
+## Challenge acceptance evidence
+
+| Area | Implementation |
+|---|---|
+| Workspace | Place, drag and delete gates on fixed SVG grid |
+| Wiring | Pin-to-pin connection, individual wire deletion, HIGH/LOW colors |
+| Simulation | Double-buffered ticks; play, pause, step, speed |
+| Feedback | SR latch and clock, plus half adder preset |
+| Persistence | JSON import/export, local auto-save and validation |
+| Optional stories | Clock pulse and undo/redo |
+
+The passing verification run covers engine regressions, simulated DOM interactions, actual Chromium smoke tests and 390px layout overflow checks. See the limitations below for remaining edge cases.
 
 ## Tests
 ```sh
