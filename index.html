@@ -1,1 +1,70 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GateCraft</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script defer src="engine.js"></script><script defer src="app.js"></script></head><body><main><header><div><h1>GateCraft</h1><p>Digital logic circuit workbench</p></div><span class="muted">Script Wars 2026</span></header><section><div class="toolrow"><strong>Components</strong><div class="controls" id="tools"></div></div><div class="controls toolbar"><button id="play">Play</button><button id="pause">Pause</button><button id="step">Single step</button><label for="speed">Ticks/sec</label><input id="speed" type="range" min="1" max="30" value="5" style="width:120px"><span id="rate">5</span></div><div class="controls toolbar"><button id="half">Half adder</button><button id="latch">SR latch</button><button id="toggle">Toggle selected input</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="delete">Delete selected</button><button id="clear">Clear</button></div><div class="controls toolbar"><button id="export">Export JSON</button><label class="file-button" for="import">Import JSON</label><input id="import" type="file" accept=".json,application/json"></div><output id="status" aria-live="polite"></output><p class="wire-help">Wire a circuit: drag from the right output pin to a left input pin, or click each pin in sequence. Highlighted inputs accept connections. You can also choose the pins below and connect them.</p><div class="connection-tools" aria-label="Alternative wiring controls"><label for="wire-from">From output</label><select id="wire-from"></select><label for="wire-to">To input</label><select id="wire-to"></select><button id="wire-connect">Connect pins</button><button id="fit-board" type="button" aria-pressed="false">Fit board</button></div><div id="workspace"><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" aria-label="Circuit board"></svg></div><div class="signal-panel"><div><h2>Live signals</h2><div id="signals"></div></div><div><h2>Selected component</h2><div id="inspector">Select a component.</div></div></div><p class="muted">Select component, click grid to place. Drag body to move. Drag or click output → input to wire. Click wire to remove. Select an input and use Toggle selected input. Delete selected gate with Delete.</p></section></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GateCraft</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<main>
+  <header class="app-header">
+    <div><h1>GateCraft</h1><p>Digital logic simulator</p></div>
+    <div class="controls">
+      <button id="export">Export JSON</button>
+      <label class="file-button" for="import">Import JSON</label>
+      <input id="import" class="visually-hidden" type="file" accept=".json,application/json">
+    </div>
+  </header>
+  <div class="workbench">
+    <aside class="rail" aria-label="Circuit tools">
+      <section>
+        <h2>Components</h2>
+        <div id="tools"></div>
+        <p class="hint">Choose a component, then click the board to place it.</p>
+      </section>
+      <section>
+        <h2>Examples</h2>
+        <div class="pair"><button id="half">Half adder</button><button id="latch">SR latch</button></div>
+      </section>
+      <section>
+        <h2>Edit</h2>
+        <div class="pair"><button id="undo">Undo</button><button id="redo">Redo</button></div>
+        <button id="toggle">Toggle selected input</button>
+        <button id="delete">Delete selected</button>
+        <button id="clear" class="danger">Clear board</button>
+      </section>
+      <section class="connection-tools" aria-label="Alternative wiring controls">
+        <h2>Connect pins</h2>
+        <label for="wire-from">From output</label><select id="wire-from"></select>
+        <label for="wire-to">To input</label><select id="wire-to"></select>
+        <button id="wire-connect" class="primary">Connect pins</button>
+      </section>
+    </aside>
+    <div class="work-area">
+      <div class="transport">
+        <div class="controls">
+          <button id="play" class="primary">Play</button><button id="pause">Pause</button><button id="step">Single step</button>
+        </div>
+        <div class="rate"><label for="speed">Ticks/sec</label><input id="speed" type="range" min="1" max="30" value="5"><span id="rate">5</span></div>
+        <button id="fit-board" type="button" aria-pressed="false">Fit board</button>
+      </div>
+      <div class="board-head">
+        <p>Drag or click from a right-side output to a left-side input. Esc cancels.</p>
+        <div class="legend"><span class="low"></span>Low (0)<span class="high"></span>High (1)</div>
+      </div>
+      <div id="workspace"><svg id="board" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" aria-label="Circuit board"></svg></div>
+      <output id="status" aria-live="polite"></output>
+      <div class="signal-panel">
+        <section><h2>Live signals</h2><div id="signals"></div></section>
+        <section><h2>Selected component</h2><div id="inspector">Select a component.</div></section>
+      </div>
+      <p class="hint shortcuts">Drag a component to move it. Click a wire to remove it. Double-click an input to toggle; Delete removes the selection.</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

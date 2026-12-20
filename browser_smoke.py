@@ -45,6 +45,10 @@ with sync_playwright() as p:
   assert not errors,errors
   page.wait_for_timeout(200);page.screenshot(path='screenshot.jpg',type='jpeg',quality=88,full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
+  # Validate rendered controls at the phone breakpoint; intentionally tiny pixel
+  # cells and color swatches are excluded from the general target-size contract.
+  assert page.evaluate('''() => [...document.querySelectorAll('button:not(#grid button):not(#palette button), select')].filter(e=>e.getClientRects().length && getComputedStyle(e).visibility!=='hidden').every(e=>{const r=e.getBoundingClientRect();return r.width>0 && r.height>=38 && r.left>=-1 && r.right<=innerWidth+1})'''), 'Mobile controls clipped or too small'
+  page.screenshot(path='screenshot-mobile.jpg',type='jpeg',quality=88,full_page=True)
   page.locator('#fit-board').click();assert page.locator('#workspace').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
   for width,height in [(320,700),(768,1024),(1024,768),(1440,900)]:
    page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(80);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
