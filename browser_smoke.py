@@ -36,9 +36,19 @@ with sync_playwright() as p:
    page.locator('#step').click();page.locator('#step').click();assert page.locator('[data-node]').nth(2).text_content().endswith('1')
    page.locator('#undo').click();assert page.locator('[data-wire]').count()==1;page.locator('#redo').click();assert page.locator('[data-wire]').count()==2
    page.locator('#half').click()
+   page.locator('#wire-from').select_option('B');page.locator('#wire-to').select_option(json.dumps(['X',0],separators=(',',':')))
+   page.locator('#wire-connect').click();assert 'replaced previous wire' in page.locator('#status').inner_text()
+   assert page.evaluate("g.wires.find(w=>w.to==='X'&&w.pin===0).from")=='B'
+   page.locator('#undo').click();assert page.evaluate("g.wires.find(w=>w.to==='X'&&w.pin===0).from")=='A'
+   page.locator('#redo').click();assert page.evaluate("g.wires.find(w=>w.to==='X'&&w.pin===0).from")=='B'
+   page.locator('#half').click()
   assert not errors,errors
   page.wait_for_timeout(200);page.screenshot(path='screenshot.jpg',type='jpeg',quality=88,full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),name+' horizontal overflow'
+  page.locator('#fit-board').click();assert page.locator('#workspace').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+  for width,height in [(320,700),(768,1024),(1024,768),(1440,900)]:
+   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(80);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+  page.locator('#fit-board').click()
   assert not errors,errors
   print(name,'browser smoke PASS',flush=True);c.close()
  b.close()

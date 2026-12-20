@@ -2,3 +2,5 @@ const a=require('node:assert/strict'),e=require('./engine');for(const A of [0,1]
 for(const t of ['AND','OR','XOR','NOR'])for(let x=0;x<2;x++)for(let y=0;y<2;y++){const expected={AND:x&y,OR:x|y,XOR:x^y,NOR:+!(x|y)}[t];a.equal(e.evaluate(t,[x,y],0,0),expected)}
 for(let i=0;i<1000;i++){const g=e.preset(i%2===0),h=JSON.parse(JSON.stringify(g));h.nodes.reverse();h.wires.reverse();for(let j=0;j<12;j++){e.stepSimulation(g);e.stepSimulation(h)}a.deepEqual(g.nodes.map(n=>[n.id,n.value]).sort(),h.nodes.map(n=>[n.id,n.value]).sort());a.deepEqual(e.validate(JSON.parse(JSON.stringify(g))),g)}
 const bad=e.preset();bad.wires.push({from:'missing',to:'A',pin:0});a.throws(()=>e.validate(bad));console.log('1,000 order-invariance/JSON round trips and truth tables passed');
+
+{const g=e.preset();g.tick=Number.MAX_SAFE_INTEGER-1;e.stepSimulation(g);a.equal(g.tick,0);a.equal(e.connect(g,'SUM','X',0),false);a.equal(e.connect(g,'A','X',0),true);a.equal(g.wires.filter(w=>w.to==='X'&&w.pin===0).length,1);console.log('Tick wrap and invalid/duplicate output regression passed')}

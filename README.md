@@ -70,3 +70,9 @@ Import this repository into Vercel. Select **Other**, leave build command empty 
 Source implementation, local tests, Chromium CI and screenshot evidence completed. Public Vercel application opened successfully in Chromium on 20 December 2026. Live page availability was verified; the detailed browser acceptance suite ran against the candidate source, not every production interaction. Verify organizer AI-assistance/disclosure rules before submitting. Implementation was AI-assisted.
 
 Optional browser smoke script: install Playwright for Python and Chromium in your test environment (not application dependencies), start the local server, and run `python browser_smoke.py`. It captures a screenshot after interaction checks. The script passed in GitHub Actions; local execution requires a supported Chromium installation.
+
+## Quality sprint changes
+
+Alternative explicit output/input pin selectors with replacement feedback and undo, plus a fit-to-viewport board mode. Added exact replacement/rollback and narrow-viewport browser checks. Existing drag-and-click pin wiring remains available.
+
+New browser regression checks are included in the verification workflow. Test results for these changes should be confirmed against the associated commit before submission.
