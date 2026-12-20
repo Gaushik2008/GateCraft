@@ -9,7 +9,10 @@ with sync_playwright() as p:
   c=b.new_context(viewport={'width':1280,'height':800});page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
   page.goto(base);print(name, 'loaded',flush=True)
   if True:
-   page.locator('#half').click();assert page.locator('[data-node]').count()==6;page.locator('#step').click();assert 'Tick 1' in page.locator('#status').inner_text();page.locator('#latch').click();page.locator('#play').click();page.wait_for_timeout(500);page.locator('#pause').click();assert page.locator('[data-wire]').count()==6
+   page.locator('#half').click();assert page.locator('[data-node]').count()==6;
+   paths=page.locator('[data-wire]').evaluate_all('(els)=>els.map(e=>e.getAttribute("d"))')
+   assert paths[0].split(' H')[1].split(' V')[0]!=paths[1].split(' H')[1].split(' V')[0], 'Independent sources overlap'
+   page.locator('#step').click();assert 'Tick 1' in page.locator('#status').inner_text();page.locator('#latch').click();page.locator('#play').click();page.wait_for_timeout(500);page.locator('#pause').click();assert page.locator('[data-wire]').count()==6
    page.locator('[data-node="Q"] rect').click();page.locator('#delete').click();assert page.locator('[data-node]').count()==5;assert page.locator('[data-wire]').count()==2
    page.locator('#half').click();page.locator('[data-node="A"] rect').click();page.locator('#toggle').click();assert ' = 1' in page.locator('#status').inner_text()
    page.locator('#step').click();page.locator('#step').click();assert page.locator('[data-node="SUM"]').text_content().endswith('1')
