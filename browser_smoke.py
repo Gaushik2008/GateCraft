@@ -27,6 +27,7 @@ with sync_playwright() as p:
    for t,x,y in [('INPUT',100,180),('NOT',380,180),('LED',700,180)]:
     page.locator('[data-tool="'+t+'"]').click();board_click(x,y)
    assert page.locator('[data-node]').count()==3
+   page.keyboard.press('Escape');assert page.locator('[data-tool="LED"]').get_attribute('aria-pressed')=='false';board_click(300,350);assert page.locator('[data-node]').count()==3
    src=page.locator('[data-node]').nth(0).locator('[data-out]');dst=page.locator('[data-node]').nth(1).locator('[data-in="0"]')
    src.click();assert page.locator('#wire-preview').count()==1;dst.click();assert page.locator('[data-wire]').count()==1
    src=page.locator('[data-node]').nth(1).locator('[data-out]');dst=page.locator('[data-node]').nth(2).locator('[data-in="0"]')
