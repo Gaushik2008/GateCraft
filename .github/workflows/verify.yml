@@ -43,5 +43,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-evidence
-          path: screenshot.jpg
+          path: screenshot*.jpg
           if-no-files-found: ignore
